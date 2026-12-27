@@ -1,0 +1,1 @@
+{ "name": "word-forms-to-excel", "version": "0.1.0", "type": "module", "license": "MIT", "dependencies": { "fflate": "^0.8.4" }, "devDependencies": { "esbuild": "^0.28.2" } }

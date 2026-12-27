@@ -1,0 +1,4 @@
+import fs from 'fs'; import { readForm } from '../../src/forms.mjs';
+const out = {}; for (const f of fs.readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean)) { const t = Date.now(); try { const r = readForm(new Uint8Array(fs.readFileSync(f))); out[f] = { fields: r.fields.map(x => [x.key.split('\0')[0], x.title, x.tag, x.values]), unnamed: r.unnamed, notes: r.notes }; } catch (e) { out[f] = { error: e.message }; } if (Date.now() - t > 2000) console.log('slow', f, Date.now() - t); }
+fs.writeFileSync(process.argv[3], JSON.stringify(out)); const v = Object.values(out); console.log(v.length, 'files', v.filter(x => x.error).length, 'errors', v.filter(x => x.fields?.length).length, 'with fields');
+const c = {}; for (const [f, x] of Object.entries(out)) if (x.error) (c[x.error] ||= []).push(f); for (const [k, a] of Object.entries(c)) console.log(a.length, k, a.slice(0, 4).join(' , '));
