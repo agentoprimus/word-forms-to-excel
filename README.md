@@ -1,4 +1,4 @@
-# Word forms to Excel
+# Word forms to Excel: content controls and form fields of many files in one table
 
 A web page that turns many filled-in Word forms (`.docx`) into one Excel table: a row per file, a column per form field.
 
