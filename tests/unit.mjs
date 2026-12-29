@@ -33,6 +33,11 @@ check('untouched prompt inside a named field', one(p(sdt({ title: 'Outer' }, r('
 check('named field inside an untouched prompt', one(sdt({ title: 'Outer' }, p(sdt({ empty: true }, r('[Type]') + T('In', 'a'))))), [['In'], ['a'], 0]);
 check('very deep file', table('<w:tbl><w:tr><w:tc>'.repeat(20000) + '</w:tc></w:tr></w:tbl>'.repeat(20000)).problems.length, 1);
 check('without a name', (t => [t.columns, t.problems])(table(p(T('A', '1'), sdt({}, r('lost?')), sdt({ empty: true }, r('Click'))))), [['A'], [{ file: 'f1', text: '1 filled-in field without a name, not in the table: “lost?”' }]]);
+const LO = 'LibreOffice/26.2.7.3$Linux_AARCH64 LibreOffice_project/620$Build-3', loNotes = (body, app) => table(docx(body, { app })).problems.filter(q => /LibreOffice/.test(q.text)).map(q => q.text.slice(0, 60));
+check('saved with LibreOffice: control', loNotes(p(T('A', '1')) + p(r('second paragraph')), LO), ['Saved with LibreOffice. If an answer has several paragraphs,']);
+check('saved with LibreOffice: renamed legacy fields', loNotes(p(legacy('Text1', '<w:textInput/>', r('a'))) + p(legacy('Text1 Copy 2', '<w:textInput/>', r('b'))), LO), ['Saved with LibreOffice. It gives fields with the same name n']);
+check('saved with LibreOffice: nothing to say', loNotes(p(legacy('Text1', '<w:textInput/>', r('a'))), LO), []);
+check('saved with Word: no LibreOffice note', loNotes(p(T('A', '1')) + p(r('second paragraph')), 'Microsoft Office Word'), []);
 check('same title, same text (header and body)', (t => [t.rows, t.problems])(table(docx(p(T('A', '1')), { headers: [p(T('A', '1')), p(T('A', '1'))] }))), [[['f1', '1']], [{ file: 'f1', text: 'In this file several times with the same content, so only once in the table: “A”' }]]);
 check('same title, other text', one(p(T('A', '1'), T('A', '2'))), [['A'], ['1 | 2'], 1]);
 check('same title, one empty', one(p(T('A', '1'), sdt({ title: 'A', empty: true }, r('Click')))), [['A'], ['1 | (empty)'], 2]);

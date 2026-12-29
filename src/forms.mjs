@@ -160,6 +160,13 @@ function read(bytes) {
     const t = path === main ? doc : tree(path); if (!t) { notes.add('A header, footer or footnote is missing in this file.'); continue; }
     stack.length = 0; line = ''; slot = path; label = path === main ? 'before the first field' : 'in a header, footer or footnote'; walk(t); newLine(); if (stack.length) notes.add('A field has no end, so its text may be missing.');
   }
+  // LibreOffice changes some fields when it saves a file
+  let app = ''; try { const top = files['docProps/app.xml'] && kid(tree('docProps/app.xml'), 'Properties'), n = top && kid(top, 'Application'); if (n) app = textOf(n); } catch { /* not needed for the fields */ }
+  if (/LibreOffice|Collabora/i.test(app)) {
+    const all = [...byKey.values()];
+    if (all.some(f => f.key.startsWith('control'))) notes.add('Saved with LibreOffice. If an answer has several paragraphs, LibreOffice may leave only the first one in the field and put the others behind it. Then the table has only the first one.');
+    if (all.some(f => f.key.startsWith('legacy') && / Copy \d+$/.test(f.title))) notes.add('Saved with LibreOffice. It gives fields with the same name new names, such as “Text1 Copy 2”. They have columns of their own.');
+  }
   const places = new Set(); for (const [k, n] of slots) for (let i = 1; i <= n; i++) places.add(k.replace(/^(control|legacy)/, '$1\0') + '\0' + i);
   return { fields: [...byKey.values()], unnamed, notes: [...notes], outside, untouched, slots: places };
 }
