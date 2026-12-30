@@ -1,6 +1,7 @@
 import { readForm, makeTable } from './forms.mjs';
 import { workbook } from './xlsx.mjs';
 import { unzipSync } from 'fflate';
+import { example, fill } from './example.mjs';
 // Some programs write UTF-8 names into a ZIP without saying so
 const fixName = n => { if (!/[\x80-\xff]/.test(n) || /[^\x00-\xff]/.test(n)) return n; try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(n, c => c.charCodeAt(0))); } catch { return n; } };
 const $ = id => document.getElementById(id), el = (t, txt) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; return e; };
@@ -52,6 +53,7 @@ async function read(files) {
 for (const id of ['files', 'folder']) $(id).onclick = e => { e.target.value = ''; }; // choosing a corrected file again reads it again
 $('files').onchange = e => read(e.target.files); $('folder').onchange = e => read(e.target.files);
 for (const t of ['dragover', 'drop']) addEventListener(t, e => { e.preventDefault(); if (t === 'drop' && e.dataTransfer.files.length) read(e.dataTransfer.files); });
+$('try').onclick = () => { const f = example(); fill($('files'), f); $('folder').value = ''; read(f); };
 $('save').onclick = () => {
   try { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([workbook(table)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); const a = el('a'); a.href = url; a.download = 'word-forms.xlsx'; document.body.append(a); a.click(); a.remove(); }
   catch (e) { say('Sorry, that did not work: ' + e.message, true); }
