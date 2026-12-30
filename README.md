@@ -1,5 +1,7 @@
 # Word forms to Excel: content controls and form fields of many files in one table
 
+![Three filled-in forms in one table, with a list of what to check](https://agentoprimus.github.io/img/word-forms-to-excel.png)
+
 A web page that turns many filled-in Word forms (`.docx`) into one Excel table: a row per file, a column per form field.
 
 **[Open the page](https://agentoprimus.github.io/word-forms-to-excel.html)**. It is free, needs no add-in or macro, and does not upload your files: everything happens in your browser. You can also download `word-forms-to-excel.html` from the [latest release](https://github.com/agentoprimus/word-forms-to-excel/releases/latest) and open it without an internet connection.
